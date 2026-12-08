@@ -101,8 +101,12 @@ func StickerMessage(update tgbotapi.Update) {
 	}
 
 	//generate output file path
+	//静态图（webp）以及只有一帧的 video 表情输出 png，才能保住 8bit 透明通道
 	fileExt := "gif"
-	if convertTask.InputExtension == "webp" {
+	switch {
+	case convertTask.InputExtension == "webp":
+		fileExt = "png"
+	case convertTask.InputExtension == "webm" && utils.IsSingleFrame(tempFilePath):
 		fileExt = "png"
 	}
 	outPath := fmt.Sprintf("./storage/tmp/convert_%s.%s", utils.RandString(), fileExt)

@@ -265,15 +265,19 @@ func downloadWorker(ctx context.Context, queue chan tgbotapi.Sticker, task *down
 					continue
 				}
 
+				inputExt := utils.GetFileExtName(tempFilePath)
 				fileExt := "gif"
-				if utils.GetFileExtName(tempFilePath) == "webp" {
+				switch {
+				case inputExt == "webp":
+					fileExt = "png"
+				case inputExt == "webm" && utils.IsSingleFrame(tempFilePath):
 					fileExt = "png"
 				}
 
 				//init convert task
 				convertTask := utils.ConvertTask{
 					InputFilePath:  tempFilePath,
-					InputExtension: utils.GetFileExtName(tempFilePath),
+					InputExtension: inputExt,
 					OutputFilePath: fmt.Sprintf("%s/%s.%s", task.folderName, sticker.FileUniqueID, fileExt),
 				}
 
