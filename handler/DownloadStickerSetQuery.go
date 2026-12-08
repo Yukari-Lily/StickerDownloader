@@ -270,6 +270,8 @@ func downloadWorker(ctx context.Context, queue chan tgbotapi.Sticker, task *down
 				switch {
 				case inputExt == "webp":
 					fileExt = "png"
+				case inputExt == "webm" && config.Get().General.KeepOriginalVideo:
+					fileExt = "webm"
 				case inputExt == "webm" && utils.IsSingleFrame(tempFilePath):
 					fileExt = "png"
 				}
@@ -281,7 +283,11 @@ func downloadWorker(ctx context.Context, queue chan tgbotapi.Sticker, task *down
 					OutputFilePath: fmt.Sprintf("%s/%s.%s", task.folderName, sticker.FileUniqueID, fileExt),
 				}
 
-				err = convertTask.Run(ctx)
+				if fileExt == "webm" {
+					err = utils.CopyFile(tempFilePath, convertTask.OutputFilePath)
+				} else {
+					err = convertTask.Run(ctx)
+				}
 				utils.RemoveFile(tempFilePath)
 				if err != nil {
 					logger.Error.Printf("DownloadStickerSetQuery[%d/%d]-failed to convert：%s,%s\n", i, sum, err.Error(), stickerInfo)

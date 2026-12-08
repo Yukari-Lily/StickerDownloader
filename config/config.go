@@ -23,6 +23,7 @@ type Config struct {
 		ProcessTimeout          int    `yaml:"process_timeout"          env:"PROCESS_TIMEOUT"    envDefault:"60"`
 		SupportTGSFile          bool   `yaml:"support_tgs_file"         env:"SUPPORT_TGS_FILE"   envDefault:"false"`
 		MaxAmountPerReq         int    `yaml:"max_amount_per_req"       env:"MAX_AMOUNT_PER_REQ" envDefault:"100"`
+		KeepOriginalVideo       bool   `yaml:"keep_original_video"      env:"KEEP_ORIGINAL_VIDEO" envDefault:"false"`
 	} `yaml:"general" envPrefix:"GENERAL_"`
 
 	Community struct {

@@ -106,16 +106,24 @@ func StickerMessage(update tgbotapi.Update) {
 	switch {
 	case convertTask.InputExtension == "webp":
 		fileExt = "png"
+	case convertTask.InputExtension == "webm" && config.Get().General.KeepOriginalVideo:
+		// 原样透传 webm：字节级无损，透明和画质都是 Telegram 上的原始数据
+		fileExt = "webm"
 	case convertTask.InputExtension == "webm" && utils.IsSingleFrame(tempFilePath):
 		fileExt = "png"
 	}
 	outPath := fmt.Sprintf("./storage/tmp/convert_%s.%s", utils.RandString(), fileExt)
 	convertTask.OutputFilePath = outPath
 
-	//start to convert
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	err = convertTask.Run(ctx)
-	cancel()
+	if fileExt == "webm" {
+		// 不转码，直接复制原始文件
+		err = utils.CopyFile(tempFilePath, outPath)
+	} else {
+		//start to convert
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		err = convertTask.Run(ctx)
+		cancel()
+	}
 	if err != nil {
 		logger.Error.Println(userInfo+"failed to convert:", err, convertTask.OutputFilePath)
 		utils.EditMsgText(update.Message.Chat.ID, msg.MessageID, languages.Get(&update).BotMsg.ErrConvertFailed)

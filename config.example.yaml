@@ -9,6 +9,7 @@ general:
   process_timeout: 60
   support_tgs_file: false
   max_amount_per_req: 100
+  keep_original_video: false
 
 community:
   enable: false
